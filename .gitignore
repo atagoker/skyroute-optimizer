@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+output/
+.env
+data/airports.dat
+data/routes.dat
+data/navaids.csv
