@@ -1,15 +1,17 @@
-import os
+from pathlib import Path
+
 from src.graph.airport_graph import AirportGraph
 
 
-def load_graph(data_dir: str = "data") -> AirportGraph:
+def load_graph(data_dir: str | Path = "data") -> AirportGraph:
     """Load airport and route data, return populated graph"""
-    airports_path = os.path.join(data_dir, "airports.dat")
-    routes_path = os.path.join(data_dir, "routes.dat")
+    data_path = Path(data_dir)
+    airports_path = data_path / "airports.dat"
+    routes_path = data_path / "routes.dat"
 
-    if not os.path.exists(airports_path):
+    if not airports_path.exists():
         raise FileNotFoundError(f"airports.dat not found: {airports_path}")
-    if not os.path.exists(routes_path):
+    if not routes_path.exists():
         raise FileNotFoundError(f"routes.dat not found: {routes_path}")
 
     g = AirportGraph()

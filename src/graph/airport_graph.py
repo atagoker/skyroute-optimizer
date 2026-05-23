@@ -1,6 +1,7 @@
+from math import atan2, cos, radians, sin, sqrt
+
 import networkx as nx
 import pandas as pd
-from math import radians, sin, cos, sqrt, atan2
 
 
 class AirportGraph:
@@ -27,12 +28,13 @@ class AirportGraph:
         for _, row in df.iterrows():
             iata = str(row["iata"]).strip()
             try:
-                self.graph.add_node(iata,
+                self.graph.add_node(
+                    iata,
                     name=row["name"],
                     city=row["city"],
                     country=row["country"],
                     lat=float(row["lat"]),
-                    lon=float(row["lon"])
+                    lon=float(row["lon"]),
                 )
                 self.airports[iata] = {
                     "name": row["name"],
@@ -64,9 +66,13 @@ class AirportGraph:
                     src_info["lat"], src_info["lon"],
                     dst_info["lat"], dst_info["lon"]
                 )
-                self.graph.add_edge(src, dst,
+                equipment = str(row["equipment"]).strip() if pd.notna(row["equipment"]) else ""
+                self.graph.add_edge(
+                    src,
+                    dst,
                     distance=distance,
-                    stops=int(row["stops"]) if pd.notna(row["stops"]) else 0
+                    stops=int(row["stops"]) if pd.notna(row["stops"]) else 0,
+                    equipment=equipment,
                 )
                 added += 1
 

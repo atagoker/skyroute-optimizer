@@ -1,5 +1,6 @@
-import pandas as pd
 import math
+
+import pandas as pd
 
 
 def load_navaids(csv_path: str) -> list:
@@ -67,3 +68,33 @@ def find_navaids_along_route(navaids: list, lat1: float, lon1: float, lat2: floa
         idx = int(i * step)
         picked.append(candidates[idx][2])
     return picked
+
+
+def find_navaids_for_path(graph, navaids: list, path: list, max_count: int = 6) -> list:
+    """Find navaids close to each airport-to-airport leg in a path."""
+    if len(path) < 2 or not navaids:
+        return []
+
+    seen = set()
+    selected = []
+    per_leg_count = max(1, math.ceil(max_count / (len(path) - 1)))
+
+    for origin, destination in zip(path, path[1:]):
+        o = graph.airports[origin]
+        d = graph.airports[destination]
+        leg_navaids = find_navaids_along_route(
+            navaids,
+            o["lat"],
+            o["lon"],
+            d["lat"],
+            d["lon"],
+            max_deviation_deg=1.75,
+            max_count=per_leg_count,
+        )
+        for nav in leg_navaids:
+            key = (nav["ident"], nav["lat"], nav["lon"])
+            if key not in seen:
+                seen.add(key)
+                selected.append(nav)
+
+    return selected[:max_count]
